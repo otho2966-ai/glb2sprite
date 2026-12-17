@@ -1,0 +1,225 @@
+{
+ "ual": "models/animations/UAL1.glb",
+ "retarget": {
+  "women": "models/animations/retarget_women.json",
+  "men": "models/animations/retarget_men.json"
+ },
+ "characters": [
+  {
+   "key": "women/Adventurer",
+   "group": "women",
+   "name": "Adventurer",
+   "label": "女·冒险者",
+   "url": "models/characters/women/Adventurer.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Casual",
+   "group": "women",
+   "name": "Casual",
+   "label": "女·休闲",
+   "url": "models/characters/women/Casual.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Formal",
+   "group": "women",
+   "name": "Formal",
+   "label": "女·礼服",
+   "url": "models/characters/women/Formal.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Medieval",
+   "group": "women",
+   "name": "Medieval",
+   "label": "女·中世纪",
+   "url": "models/characters/women/Medieval.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Punk",
+   "group": "women",
+   "name": "Punk",
+   "label": "女·朋克",
+   "url": "models/characters/women/Punk.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/SciFi",
+   "group": "women",
+   "name": "SciFi",
+   "label": "女·科幻",
+   "url": "models/characters/women/SciFi.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Soldier",
+   "group": "women",
+   "name": "Soldier",
+   "label": "女·军装（女警）",
+   "url": "models/characters/women/Soldier.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Suit",
+   "group": "women",
+   "name": "Suit",
+   "label": "女·西装",
+   "url": "models/characters/women/Suit.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Witch",
+   "group": "women",
+   "name": "Witch",
+   "label": "女·女巫",
+   "url": "models/characters/women/Witch.glb",
+   "rig": "women"
+  },
+  {
+   "key": "women/Worker",
+   "group": "women",
+   "name": "Worker",
+   "label": "女·工人",
+   "url": "models/characters/women/Worker.glb",
+   "rig": "women"
+  },
+  {
+   "key": "men/Adventurer",
+   "group": "men",
+   "name": "Adventurer",
+   "label": "男·冒险者",
+   "url": "models/characters/men/Adventurer.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Beach",
+   "group": "men",
+   "name": "Beach",
+   "label": "男·海滩",
+   "url": "models/characters/men/Beach.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Casual",
+   "group": "men",
+   "name": "Casual",
+   "label": "男·休闲",
+   "url": "models/characters/men/Casual.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Casual2",
+   "group": "men",
+   "name": "Casual2",
+   "label": "男·休闲2",
+   "url": "models/characters/men/Casual2.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Farmer",
+   "group": "men",
+   "name": "Farmer",
+   "label": "男·农夫",
+   "url": "models/characters/men/Farmer.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/King",
+   "group": "men",
+   "name": "King",
+   "label": "男·国王",
+   "url": "models/characters/men/King.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Punk",
+   "group": "men",
+   "name": "Punk",
+   "label": "男·朋克",
+   "url": "models/characters/men/Punk.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Spacesuit",
+   "group": "men",
+   "name": "Spacesuit",
+   "label": "男·宇航服",
+   "url": "models/characters/men/Spacesuit.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Suit",
+   "group": "men",
+   "name": "Suit",
+   "label": "男·西装",
+   "url": "models/characters/men/Suit.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Swat",
+   "group": "men",
+   "name": "Swat",
+   "label": "男·特警（男警）",
+   "url": "models/characters/men/Swat.glb",
+   "rig": "men"
+  },
+  {
+   "key": "men/Worker",
+   "group": "men",
+   "name": "Worker",
+   "label": "男·工人",
+   "url": "models/characters/men/Worker.glb",
+   "rig": "men"
+  },
+  {
+   "key": "hero/Superhero_Male",
+   "group": "hero",
+   "name": "Superhero_Male",
+   "label": "超级英雄（玩家）",
+   "url": "models/characters/Superhero_Male.glb",
+   "rig": "ual"
+  },
+  {
+   "key": "hero/Mannequin_F",
+   "group": "hero",
+   "name": "Mannequin_F",
+   "label": "女性素体 Mannequin_F",
+   "url": "models/characters/Mannequin_F.glb",
+   "rig": "ual"
+  },
+  {
+   "key": "monster/George",
+   "group": "monster",
+   "name": "George",
+   "label": "怪物·George（自带动作）",
+   "url": "models/characters/monsters/George.glb",
+   "rig": "own"
+  },
+  {
+   "key": "monster/Leela",
+   "group": "monster",
+   "name": "Leela",
+   "label": "怪物·Leela（自带动作）",
+   "url": "models/characters/monsters/Leela.glb",
+   "rig": "own"
+  },
+  {
+   "key": "monster/Mike",
+   "group": "monster",
+   "name": "Mike",
+   "label": "怪物·Mike（自带动作）",
+   "url": "models/characters/monsters/Mike.glb",
+   "rig": "own"
+  },
+  {
+   "key": "monster/Stan",
+   "group": "monster",
+   "name": "Stan",
+   "label": "怪物·Stan（自带动作）",
+   "url": "models/characters/monsters/Stan.glb",
+   "rig": "own"
+  }
+ ]
+}

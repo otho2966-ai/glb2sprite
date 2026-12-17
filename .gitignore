@@ -1,0 +1,20 @@
+# Windows / macOS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Headless-Chrome debug profile used by tools/*.mjs (contains cookies — never commit)
+.tmp-profile/
+shots/
+
+# Optional demo assets: third-party free packs (Quaternius, CC0/QAL) are NOT
+# redistributed here. Install them locally with tools/setup_assets.py.
+models/characters/**
+!models/characters/.gitkeep
+models/animations/*.glb
+models/animations/*.json
+

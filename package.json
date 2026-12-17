@@ -1,0 +1,26 @@
+{
+  "name": "glb2sprite",
+  "version": "1.0.0",
+  "description": "Convert GLB character models into 8-direction 2D sprite sheets in the browser.",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs --open",
+    "serve": "node server.mjs"
+  },
+  "keywords": [
+    "glb",
+    "gltf",
+    "sprite-sheet",
+    "sprites",
+    "three.js",
+    "game-dev",
+    "pixel-art",
+    "isometric",
+    "2d",
+    "billboard"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

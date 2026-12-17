@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>glb2sprite — GLB → 8 方向 2D 精灵表（斜 45° 正交相机）</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#0c141d; --panel:#111c28; --panel2:#162331; --line:#24384b; --txt:#e8f0f7; --dim:#93a9bd; --accent:#ffb347; --accent2:#4fc3f7; --ok:#7ddc8f; --err:#ff7a6b; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt); font-family: "Segoe UI", "Microsoft YaHei", system-ui, sans-serif; font-size: 13px; }
+  body { display: flex; flex-direction: column; overflow: hidden; }
+  header { height: 54px; flex: none; display: flex; align-items: center; gap: 14px; padding: 0 18px; background: linear-gradient(90deg,#12202f,#0d1722); border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 18px; margin: 0; letter-spacing: 2px; color: #fff; }
+  header h1 span { color: var(--accent); }
+  header .sub { color: var(--dim); font-size: 12px; }
+  header .spacer { flex: 1; }
+  .badge { padding: 3px 9px; border-radius: 999px; background: var(--panel2); border: 1px solid var(--line); color: var(--dim); font-size: 11.5px; white-space: nowrap; }
+  .badge.ok { color: var(--ok); border-color: #2c5a3c; }
+  main { flex: 1; display: flex; min-height: 0; }
+  aside { width: 392px; flex: none; overflow-y: auto; padding: 12px; border-right: 1px solid var(--line); background: var(--panel); }
+  .card { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; padding: 11px 12px; margin-bottom: 10px; }
+  .card h3 { margin: 0 0 8px; font-size: 13px; color: var(--accent2); letter-spacing: .5px; display: flex; align-items: center; gap: 6px; }
+  .card h3 i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: rgba(79,195,247,.16); color: var(--accent2); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; }
+  select, input[type=number] { width: 100%; background: #0c1620; color: var(--txt); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12.5px; outline: none; }
+  select:focus, input:focus { border-color: var(--accent2); }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row > * { min-width: 0; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid2 label, .field label { display: block; color: var(--dim); font-size: 11.5px; margin-bottom: 3px; }
+  .hint { color: var(--dim); font-size: 11.5px; line-height: 1.55; margin-top: 6px; }
+  .file-btn { display: inline-block; margin-top: 8px; padding: 6px 10px; border-radius: 6px; background: rgba(79,195,247,.12); border: 1px dashed #3a6685; color: var(--accent2); cursor: pointer; font-size: 12px; }
+  .file-btn:hover { background: rgba(79,195,247,.2); }
+  #fileInput { display: none; }
+  #modelInfo { margin-top: 9px; font-size: 12px; line-height: 1.7; }
+  #modelInfo .kv { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed #1e3143; padding: 2px 0; }
+  #modelInfo .kv span:first-child { color: var(--dim); flex: none; }
+  #modelInfo .kv span:last-child { text-align: right; color: var(--txt); }
+  #modelInfo .kv b { color: var(--accent); font-weight: 600; }
+  #clipList { max-height: 232px; overflow-y: auto; border: 1px solid var(--line); border-radius: 6px; background: #0c1620; margin-top: 7px; }
+  .clip { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-bottom: 1px solid #152332; cursor: pointer; }
+  .clip:last-child { border-bottom: 0; }
+  .clip:hover { background: #122030; }
+  .clip input { accent-color: var(--accent); margin: 0; }
+  .clip .nm { flex: 1; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clip .mt { color: var(--dim); font-size: 11px; white-space: nowrap; }
+  .mini-btn { background: #1a2a3a; color: var(--txt); border: 1px solid var(--line); border-radius: 5px; padding: 3px 8px; font-size: 11.5px; cursor: pointer; }
+  .mini-btn:hover { border-color: var(--accent2); }
+  .primary { width: 100%; padding: 11px; border: 0; border-radius: 8px; background: linear-gradient(90deg,#ffb347,#ff8a3d); color: #1b1206; font-size: 14.5px; font-weight: 700; cursor: pointer; letter-spacing: .5px; }
+  .primary:hover { filter: brightness(1.08); }
+  .primary:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .barWrap { height: 9px; border-radius: 5px; background: #0c1620; overflow: hidden; margin-top: 9px; border: 1px solid var(--line); }
+  .barWrap > i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg,#4fc3f7,#7ddc8f); transition: width .1s; }
+  #statusText { margin-top: 6px; font-size: 11.5px; color: var(--dim); min-height: 17px; line-height: 1.5; word-break: break-all; }
+  #estimate { margin-top: 7px; font-size: 11.5px; color: var(--accent2); }
+  .btn-row { display: flex; gap: 8px; margin-top: 8px; }
+  .btn { flex: 1; padding: 8px; border-radius: 7px; border: 1px solid var(--line); background: #1a2a3a; color: var(--txt); cursor: pointer; font-size: 12.5px; }
+  .btn:hover:not(:disabled) { border-color: var(--accent2); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn.zip { background: #1f4a33; border-color: #2f6b4a; color: #c9f5d6; }
+  section.workspace { flex: 1; overflow-y: auto; padding: 14px 18px 40px; min-width: 0; }
+  #previewBar { position: sticky; top: 0; z-index: 5; display: none; gap: 14px; align-items: center; background: rgba(13,24,35,.95); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; backdrop-filter: blur(4px); }
+  .pvCanvasWrap { width: 168px; height: 168px; flex: none; border-radius: 8px; border: 1px solid var(--line); background: repeating-conic-gradient(#1a2836 0% 25%, #22354a 0% 50%) 50% / 16px 16px; display: flex; align-items: center; justify-content: center; }
+  #pvCanvas { width: 160px; height: 160px; image-rendering: pixelated; }
+  .pvInfo { flex: 1; min-width: 0; }
+  .pvInfo h4 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+  .pvInfo .row { margin-top: 6px; }
+  .pvInfo select { width: auto; flex: 1; }
+  #pvPlay { flex: none; }
+  #pvFrame { flex: 1; accent-color: var(--accent); }
+  #pvLabel { color: var(--dim); font-size: 11.5px; min-width: 104px; text-align: right; }
+  #resultsHead { display: flex; align-items: center; gap: 10px; margin: 4px 0 10px; }
+  #resultsHead h2 { font-size: 15px; margin: 0; color: #fff; }
+  #resultsHead .spacer { flex: 1; }
+  #resultsGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .resCard { background: var(--panel2); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+  .resCard.active { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(255,179,71,.35); }
+  .resThumb { height: 172px; background: repeating-conic-gradient(#1a2836 0% 25%, #22354a 0% 50%) 50% / 14px 14px; display: flex; align-items: center; justify-content: center; padding: 8px; overflow: hidden; }
+  .resThumb canvas { max-width: 100%; max-height: 100%; width: auto; height: auto; image-rendering: pixelated; }
+  .resBody { padding: 9px 10px 10px; }
+  .resBody .title { font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .resBody .meta { color: var(--dim); font-size: 11px; margin-top: 3px; line-height: 1.5; }
+  .resBody .btns { display: flex; gap: 6px; margin-top: 7px; }
+  .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 32px 28px; color: var(--dim); line-height: 1.9; font-size: 13px; }
+  .empty b { color: var(--txt); }
+  .empty code { background: #0c1620; padding: 1px 6px; border-radius: 4px; color: var(--accent2); }
+  #dropOverlay { position: fixed; inset: 0; z-index: 50; display: none; align-items: center; justify-content: center; background: rgba(8,16,24,.82); border: 3px dashed var(--accent); color: var(--accent); font-size: 22px; font-weight: 700; pointer-events: none; }
+  #toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: #1c2c3d; border: 1px solid var(--line); padding: 8px 16px; border-radius: 8px; font-size: 12.5px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 60; }
+  #toast.show { opacity: 1; }
+  #err { position: fixed; inset: 0; z-index: 99; display: none; align-items: center; justify-content: center; background: rgba(25,8,8,.94); color: #ffd2c8; padding: 30px; white-space: pre-wrap; font-size: 13px; }
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-thumb { background: #24384b; border-radius: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GLB<span>2SPRITE</span></h1>
+  <div class="sub">GLB 模型 → 8 方向 · 斜上方 45° 视角 · 多动作 2D 精灵表（浏览器本地渲染，零上传）</div>
+  <div class="spacer"></div>
+  <div class="badge" id="libBadge">加载动作库…</div>
+  <div class="badge ok" id="readyBadge" style="display:none">就绪</div>
+</header>
+<main>
+  <aside>
+    <div class="card">
+      <h3><i>1</i>选择模型</h3>
+      <select id="modelSelect"></select>
+      <label class="file-btn" for="fileInput">选择本地 GLB 文件…</label>
+      <input id="fileInput" type="file" accept=".glb,.gltf">
+      <div class="hint">也可以把 <code>.glb</code> 直接拖到页面里。新模型会自动识别骨架：UAL1 兼容 / 模块化女 / 模块化男 → 套用 UAL1 全部 43 段动作；自带动作的 GLB 用自己的动作。</div>
+      <div id="modelInfo"></div>
+    </div>
+    <div class="card">
+      <h3><i>2</i>身高缩放</h3>
+      <div class="grid2">
+        <div class="field"><label>标准身高（米）</label><input id="targetH" type="number" value="1.8" min="0.3" max="6" step="0.05"></div>
+        <div class="field"><label>缩放规则</label>
+          <select id="scaleMode">
+            <option value="auto" selected>超过目标才缩小（默认）</option>
+            <option value="fit">统一缩放到目标身高</option>
+            <option value="none">不缩放（原始尺寸）</option>
+          </select>
+        </div>
+      </div>
+      <div class="hint">人类成人标准 1.8m；检测到原始身高 &gt; 1.8m 时自动等比缩小，输出保持 1.8m。</div>
+    </div>
+    <div class="card">
+      <h3><i>3</i>动作（全部 UAL1 动作）</h3>
+      <div class="row"><button class="mini-btn" id="selAll">全选</button><button class="mini-btn" id="selNone">全不选</button><span class="hint" style="margin:0 0 0 auto" id="clipCount">0 / 0</span></div>
+      <div id="clipList"></div>
+    </div>
+    <div class="card">
+      <h3><i>4</i>输出设置</h3>
+      <div class="grid2">
+        <div class="field"><label>采样帧率 FPS</label><input id="fps" type="number" value="12" min="1" max="30" step="1"></div>
+        <div class="field"><label>单元格（像素）</label><select id="cellSize"><option value="64">64 × 64</option><option value="128" selected>128 × 128（默认）</option><option value="256">256 × 256</option></select></div>
+        <div class="field"><label>超采样（渲染→缩小）</label><select id="ssFactor"><option value="1">1× 直接渲染</option><option value="2" selected>2×（更清晰，默认）</option></select></div>
+        <div class="field"><label>着色</label><select id="shading"><option value="soft" selected>柔光（无阴影，默认）</option><option value="flat">无光照纯色 / 贴图</option></select></div>
+        <div class="field"><label>相机视角（俯视）</label><select id="cameraView"><option value="45" selected>斜上方 45°（斜 45° 视角，默认）</option><option value="30">斜上方 30°</option><option value="0">平视 0°</option><option value="game">斜 45° 游戏相机（带垂直拉伸 vStretch）</option></select></div>
+      </div>
+      <div class="hint">正交相机从斜上方 45°（水平方位 45° + 俯角 45°）俯视角色；固定 8 方向（相对镜头 0°→315°，每 45° 一行）× N 帧（列）；透明背景 PNG；忽略场景光源与阴影。若个别动作（倒地 / 游泳 / 怪物大招）超出画格，会仅对该动作自动拉远取景并在 manifest 记录 fitScale / groundYpx。</div>
+      <div id="estimate"></div>
+    </div>
+    <div class="card">
+      <button class="primary" id="genBtn" disabled>生成精灵图（8 方向）</button>
+      <div class="barWrap"><i id="progFill"></i></div>
+      <div id="statusText">正在加载动作库…</div>
+      <div class="btn-row">
+        <button class="btn zip" id="zipBtn" disabled>下载全部 ZIP</button>
+        <button class="btn" id="clearBtn" disabled>清空结果</button>
+      </div>
+    </div>
+  </aside>
+  <section class="workspace">
+    <div id="previewBar">
+      <div class="pvCanvasWrap"><canvas id="pvCanvas" width="256" height="256"></canvas></div>
+      <div class="pvInfo">
+        <h4 id="pvTitle">—</h4>
+        <div class="row">
+          <select id="pvDir"></select>
+          <button class="mini-btn" id="pvPlay">暂停</button>
+        </div>
+        <div class="row">
+          <input type="range" id="pvFrame" min="0" max="0" value="0" step="1">
+          <span id="pvLabel">—</span>
+        </div>
+        <div class="hint" style="margin-top:4px">8 行 = 8 个方向（每 45° 一行）；行内从左到右为动作帧；每格为所选的单元格像素（默认 128×128，超采样 2× 渲染后缩小）。</div>
+      </div>
+    </div>
+    <div id="resultsHead" style="display:none">
+      <h2>输出结果</h2>
+      <span class="badge" id="resultsCount">0 张</span>
+      <div class="spacer"></div>
+      <button class="btn zip" id="zipBtnTop" style="flex:none;padding:7px 14px" disabled>下载全部 ZIP</button>
+      <button class="btn" id="clearBtnTop" style="flex:none;padding:7px 14px" disabled>清空</button>
+    </div>
+    <div id="resultsGrid"></div>
+    <div class="empty" id="emptyState">
+      <b>使用步骤</b><br>
+      1. 在左侧选择内置角色（modular_women 全部 10 个 / modular_men 全部 11 个 / Superhero_Male / Mannequin_F / 4 个自带动作怪物），或选择本地 / 拖入新的 GLB 文件。<br>
+      2. 管线自动识别骨架并套用 <code>UAL1.glb</code> 的全部 43 段动作（模块化女性 / 男性使用离线重定向动作）；超过 1.8m 的模型自动等比缩放到 1.8m。<br>
+      3. 勾选需要的动作（默认全选），设置帧率（默认 12 FPS）与单元格（默认 128×128）。<br>
+      4. 点击 <b>生成精灵图（8 方向）</b>：正交相机从<b>斜上方 45°</b>俯视，每个动作输出一张精灵表 —— <b>8 行（相对镜头方向 0°,45°,…,315°）× N 列（帧）</b>，透明背景，忽略场景光源与阴影。<br>
+      5. 点击任意结果的「预览」可按方向逐帧播放；「下载全部 ZIP」打包全部 PNG + manifest.json。
+    </div>
+  </section>
+</main>
+<div id="dropOverlay">松开鼠标：加载该 GLB 模型</div>
+<div id="toast"></div>
+<div id="err"></div>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.js", "three/addons/": "./vendor/addons/" } }
+</script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
+
