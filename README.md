@@ -132,18 +132,21 @@ Any GLB with its own animations works out of the box; Quaternius-style character
 library for free; a brand-new skeleton can be supported by baking a retarget set with
 `tools/bake_retarget.py` and registering it in `detectRig()` in `src/rig.js`.
 
-## Demo assets (optional, not in this repo)
+## Demo assets
 
-The demo character/animation `.glb` files are third-party free packs by
-[Quaternius](https://quaternius.com) and are **not redistributed here** (their license allows shipping
-them inside a product, not re-publishing the asset pack itself). Download and install them locally:
+`demo/` bundles a minimal set so the hosted demo is usable out of the box: the Universal Animation
+Library clips (43), the two retargeted clip JSONs, and three characters (female / male / UAL hero).
+
+The full 27-character library is **not** in this repo — those packs are third-party free assets by
+[Quaternius](https://quaternius.com), whose license lets them ship inside a product but not be
+re-published as an asset pack. Download and install the rest locally whenever you want:
 
 ```bash
 python tools/setup_assets.py <path-to-exported-glb-tree>
 ```
 
-Missing assets are fine: the page degrades gracefully and you can just drag in your own `.glb`.
-The screenshots in `docs/screenshots/` were produced from those packs.
+Any of it can be missing: the page degrades gracefully and you can always just drag in your own `.glb`.
+See [`demo/README.md`](demo/README.md) for the asset notice.
 
 ## Project layout
 

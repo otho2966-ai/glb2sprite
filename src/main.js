@@ -526,13 +526,20 @@ async function boot() {
   populateDirs();
   const lib = await loadJSON('./models/library.json');
   state.sets = {};
-  // Demo animation library is optional (not redistributed with the repo): load whatever is present.
+  // Animation library paths come from library.json (bundled demo/ or a locally installed
+  // models/ tree); each one falls back to the other location so either layout works.
+  const first = (urls, fn) => (async () => {
+    let lastErr;
+    for (const u of urls.filter(Boolean)) { try { return await fn(u); } catch (e) { lastErr = e; } }
+    throw lastErr || new Error('no candidate url');
+  })();
+  const rt = lib.retarget || {};
   const missing = [];
-  try { const ual = await loadGLTF('./models/animations/UAL1.glb'); state.sets.ual = clipsFromGLTF(ual.animations); }
+  try { const ual = await first([lib.ual, 'models/animations/UAL1.glb'], loadGLTF); state.sets.ual = clipsFromGLTF(ual.animations); }
   catch { missing.push('UAL1.glb'); }
-  try { state.sets.women = buildRetargetClips(await loadJSON('./models/animations/retarget_women.json')); }
+  try { state.sets.women = buildRetargetClips(await first([rt.women, 'models/animations/retarget_women.json'], loadJSON)); }
   catch { missing.push('retarget_women.json'); }
-  try { state.sets.men = buildRetargetClips(await loadJSON('./models/animations/retarget_men.json')); }
+  try { state.sets.men = buildRetargetClips(await first([rt.men, 'models/animations/retarget_men.json'], loadJSON)); }
   catch { missing.push('retarget_men.json'); }
   state.renderer = new SpriteRenderer();
   // Keep only demo characters whose GLB is actually present on disk.

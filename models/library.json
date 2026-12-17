@@ -1,8 +1,8 @@
 {
- "ual": "models/animations/UAL1.glb",
+ "ual": "demo/UAL1.glb",
  "retarget": {
-  "women": "models/animations/retarget_women.json",
-  "men": "models/animations/retarget_men.json"
+  "women": "demo/retarget_women.json",
+  "men": "demo/retarget_men.json"
  },
  "characters": [
   {
@@ -18,7 +18,7 @@
    "group": "women",
    "name": "Casual",
    "label": "女·休闲",
-   "url": "models/characters/women/Casual.glb",
+   "url": "demo/characters/Casual_female.glb",
    "rig": "women"
   },
   {
@@ -162,7 +162,7 @@
    "group": "men",
    "name": "Swat",
    "label": "男·特警（男警）",
-   "url": "models/characters/men/Swat.glb",
+   "url": "demo/characters/Swat_male.glb",
    "rig": "men"
   },
   {
@@ -178,7 +178,7 @@
    "group": "hero",
    "name": "Superhero_Male",
    "label": "超级英雄（玩家）",
-   "url": "models/characters/Superhero_Male.glb",
+   "url": "demo/characters/Superhero_Male.glb",
    "rig": "ual"
   },
   {

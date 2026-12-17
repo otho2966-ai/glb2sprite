@@ -121,18 +121,20 @@ Windows 下也可以直接双击 **`start-glb2sprite.bat`**；`npm start` 等价
 也就是说：任意自带动画的 GLB 开箱可用；Quaternius 系角色额外白拿一整套 43 段动作；
 全新骨架可以用 `tools/bake_retarget.py` 烘焙一套重定向数据，并在 `src/rig.js` 的 `detectRig()` 注册。
 
-## 示例素材（可选，不在本仓库内）
+## 示例素材
 
-演示用的角色与动作 `.glb` 来自 [Quaternius](https://quaternius.com) 的免费素材包，
-**不在本仓库分发**（其许可允许把素材用进产品里，但不允许把素材包本身重新发布）。
-自行下载后本地安装：
+`demo/` 里打包了一套最小素材，让线上 demo 开箱就能用：Universal Animation Library 的 43 段动作、
+女/男两份重定向数据，以及 3 个角色（女性 / 男性 / UAL 英雄各一，对应三种骨架识别模式）。
+
+完整的 27 个角色**不在**仓库里 —— 这些是 [Quaternius](https://quaternius.com) 的免费素材，
+许可允许用在产品里，但不允许把素材包本身重新发布。想用全套请自行下载后本地安装：
 
 ```bash
 python tools/setup_assets.py <导出的 glb 目录>
 ```
 
-没有这些素材也能正常使用：页面会自动降级，直接拖入自己的 `.glb` 即可。
-`docs/screenshots/` 里的截图是用这些素材生成的。
+缺了任何素材也没关系：页面会自动降级，直接拖入自己的 `.glb` 即可。
+素材声明见 [`demo/README.md`](demo/README.md)。
 
 ## 目录结构
 
