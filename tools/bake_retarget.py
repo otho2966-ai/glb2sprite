@@ -44,6 +44,85 @@ def acc_read(j, b, idx):
         arr = np.stack([np.frombuffer(b, dtype=np.float32, count=n, offset=off + i * st) for i in range(a["count"])])
     return np.array(arr.reshape(a["count"], n), dtype=np.float64)
 
+_CTYPE = {5120: ("b", 1), 5121: ("B", 1), 5122: ("h", 2), 5123: ("H", 2), 5125: ("I", 4), 5126: ("f", 4)}
+_NCOMP = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4, "MAT4": 16}
+
+def acc_read_any(j, b, idx):
+    """Like acc_read but also accepts the integer accessors used by JOINTS_0."""
+    a = j["accessors"][idx]; bv = j["bufferViews"][a["bufferView"]]
+    n = _NCOMP[a["type"]]; fmt, size = _CTYPE[a["componentType"]]
+    base = bv.get("byteOffset", 0) + a.get("byteOffset", 0)
+    stride = bv.get("byteStride", size * n)
+    rows = [struct.unpack_from("<" + fmt * n, b, base + i * stride) for i in range(a["count"])]
+    arr = np.array(rows, dtype=np.float64)
+    if a.get("normalized"):
+        div = 255.0 if a["componentType"] == 5121 else (65535.0 if a["componentType"] == 5123 else 1.0)
+        arr = arr / div
+    return arr
+
+def world_matrices(j):
+    """Rest-pose world matrices for every node (rest pose == bind pose for these assets)."""
+    nodes = j["nodes"]
+    parent = {}
+    for i, n in enumerate(nodes):
+        for c in n.get("children", []):
+            parent[c] = i
+    Wm = {}
+    def calc(i):
+        if i in Wm: return Wm[i]
+        t, r, s = local_from_node(nodes[i])
+        m = np.eye(4); m[:3, :3] = q_to_mat(r) * np.asarray(s)[None, :]; m[:3, 3] = t
+        if i in parent: m = calc(parent[i]) @ m
+        Wm[i] = m; return m
+    for i in range(len(nodes)):
+        calc(i)
+    return Wm
+
+def limb_radii(j, b, bones, min_w=0.3):
+    """Median radial extent of the skin around each bone axis (thigh thickness, etc.).
+
+    bones: {name: child_name or None}. Returns {name: (radius, length)}.
+    The offset used by contact poses is expressed in *source* bone space, so without this
+    the hand lands at the source limb's surface radius - inside a thicker target limb.
+    """
+    nodes = j["nodes"]
+    Wm = world_matrices(j)
+    idx = {n.get("name"): i for i, n in enumerate(nodes)}
+    # dominant joint per vertex, accumulated across every skinned primitive
+    buckets = {}
+    for ni, n in enumerate(nodes):
+        if "mesh" not in n: continue
+        M = Wm[ni]
+        for prim in j["meshes"][n["mesh"]]["primitives"]:
+            at = prim.get("attributes", {})
+            if "JOINTS_0" not in at or "WEIGHTS_0" not in at: continue
+            P = acc_read_any(j, b, at["POSITION"])
+            Jt = acc_read_any(j, b, at["JOINTS_0"]).astype(int)
+            Wt = acc_read_any(j, b, at["WEIGHTS_0"])
+            ph = np.hstack([P, np.ones((len(P), 1))])
+            world = (M @ ph.T).T[:, :3]
+            k = np.argmax(Wt, axis=1); dom = Jt[np.arange(len(P)), k]; mx = Wt[np.arange(len(P)), k]
+            for bi in np.unique(dom):
+                sel = (dom == bi) & (mx >= min_w)
+                if sel.sum() >= 8:
+                    buckets.setdefault(int(bi), []).extend(world[sel])
+    out = {}
+    for name, child in bones.items():
+        bi = idx.get(name); ci = idx.get(child) if child else None
+        if bi is None or bi not in buckets: continue
+        p0 = Wm[bi][:3, 3]; p1 = Wm[ci][:3, 3] if ci is not None else p0
+        ax = p1 - p0; L = float(np.linalg.norm(ax))
+        if L < 1e-6: continue
+        u = ax / L
+        V = np.array(buckets[bi]) - p0
+        t = V @ u
+        r = np.linalg.norm(V - t[:, None] * u[None, :], axis=1)
+        keep = (t > 0.08 * L) & (t < 0.92 * L)
+        if keep.sum() >= 8: r = r[keep]
+        out[name] = (float(np.percentile(r, 50)), L)
+    return out
+
+
 # ---------- quaternion helpers (x,y,z,w) ----------
 def qnorm(q):
     q = np.asarray(q, float); n = np.linalg.norm(q)
@@ -273,6 +352,22 @@ def bake(target_key, path, fingers_start):
         sth, stf, sh = [s_idx[x] for x in SIDE_SRC[sd]]
         tth, tlf, th = [t_idx[x] for x in SIDE_TGT[sd]]
         THR_RATIO[sd] = float(np.linalg.norm(tW_rest[tlf][0] - tW_rest[tth][0]) / np.linalg.norm(sW_rest[stf][0] - sW_rest[sth][0]))
+    # Thigh *thickness* ratio. The hand contacts of Sitting_* are expressed relative to the source
+    # thigh; the modular bodies are ~25% thicker, so the same radial offset buries the wrist and the
+    # forearm grinds through the leg. Scale the radial part by the measured radius ratio and add a
+    # clearance so the wrist lands just above the target surface.
+    src_rad = limb_radii(sj, sb, {"thigh_l": "calf_l", "thigh_r": "calf_r"})
+    tgt_rad = limb_radii(tj, tb, {"UpperLeg.L": "LowerLeg.L", "UpperLeg.R": "LowerLeg.R"})
+    RAD_RATIO, THIGH_CLEAR = {}, 0.015
+    for sd in ("L", "R"):
+        sr = src_rad.get("thigh_" + sd.lower(), (None, None))[0]
+        tr = tgt_rad.get("UpperLeg." + sd, (None, None))[0]
+        RAD_RATIO[sd] = (tr / sr) if (sr and tr) else 1.0
+    latL = qrot(tW_rest[hips_i][1], np.array([1.0, 0.0, 0.0]))
+    OUT_SIGN = {}
+    for sd in ("L", "R"):
+        up_t = t_idx["UpperArm." + sd]
+        OUT_SIGN[sd] = 1.0 if float(np.dot(tW_rest[up_t][0] - tW_rest[hips_i][0], latL)) > 0 else -1.0
     # Pistol_Aim_Down in UAL1 is an extreme folded-over twist; for the slim target rigs we damp the
     # spine/neck twist (~40%) and re-solve the arms from hip-frame hand targets so it reads as a
     # natural standing "aim down" instead of a contorted ball.
@@ -363,8 +458,15 @@ def bake(target_key, path, fingers_start):
                         sth, _, hsn = [s_idx[x] for x in SIDE_SRC[sd]]
                         tth = t_idx[SIDE_TGT[sd][0]]
                         off = qrot(qinv(sW[sth][1]), sW[hsn][0] - sW[sth][0])
-                        off = np.array([off[0], off[1] * THR_RATIO[sd], off[2]])
+                        perp = np.array([off[0], 0.0, off[2]])
+                        dp = float(np.linalg.norm(perp))
+                        if dp > 1e-4:
+                            perp = perp * ((dp * RAD_RATIO[sd] + THIGH_CLEAR) / dp)
+                        off = np.array([perp[0], off[1] * THR_RATIO[sd], perp[2]])
                         T = comp_pos[tth] + qrot(EW[tth], off)
+                        # keep the upper arm outside the hip so the forearm approaches from
+                        # the outer side instead of slicing across the thigh
+                        hint = comp_pos[arm["low"]] + qrot(EW[hips_i], np.array([OUT_SIGN[sd], 0.0, 0.0])) * 0.06
                     res = ik_two_bone(S, T, arm["L1"], arm["L2"], hint)
                     if res is not None: solved[sd] = (arm, S, res[0], res[1])
                 for sd, (arm, S, E, T2) in solved.items():
