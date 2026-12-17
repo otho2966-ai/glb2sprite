@@ -123,18 +123,15 @@ Windows 下也可以直接双击 **`start-glb2sprite.bat`**；`npm start` 等价
 
 ## 示例素材
 
-`demo/` 里打包了一套最小素材，让线上 demo 开箱就能用：Universal Animation Library 的 43 段动作、
-女/男两份重定向数据，以及 3 个角色（女性 / 男性 / UAL 英雄各一，对应三种骨架识别模式）。
+`demo/` 里打包了一套素材，让线上演示和 clone 下来的副本开箱就能用：Universal Animation Library 的 43 段动作、女/男两份重定向数据，以及 3 个角色（女性 / 男性 / UAL 英雄，分别对应三种骨架识别模式）。这些文件是 [Quaternius](https://quaternius.com) 以 **CC0 1.0 Universal（公有领域）** 发布的，可自由再分发，署名为礼貌而非义务，声明见 [`demo/NOTICE.md`](demo/NOTICE.md)。
 
-完整的 27 个角色**不在**仓库里 —— 这些是 [Quaternius](https://quaternius.com) 的免费素材，
-许可允许用在产品里，但不允许把素材包本身重新发布。想用全套请自行下载后本地安装：
+完整的 27 个角色**不在**仓库里，想用全套请自行下载后本地安装：
 
 ```bash
 python tools/setup_assets.py <导出的 glb 目录>
 ```
 
 缺了任何素材也没关系：页面会自动降级，直接拖入自己的 `.glb` 即可。
-素材声明见 [`demo/README.md`](demo/README.md)。
 
 ## 目录结构
 

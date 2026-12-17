@@ -1,6 +1,6 @@
 # Bundled demo set
 
-This folder exists so the **hosted demo** (GitHub Pages) has something to render: it contains the
+This folder exists so the **hosted demo** (GitHub Pages) works out of the box: it contains the
 smallest set that still shows the full pipeline — a Universal Animation Library skeleton with its
 43 clips, the two retargeted clip sets, and three characters (one per rig mode).
 
@@ -13,16 +13,18 @@ smallest set that still shows the full pipeline — a Universal Animation Librar
 | `characters/Swat_male.glb` | modular male character | `men` |
 | `characters/Superhero_Male.glb` | hero that carries the UAL skeleton itself | `ual` |
 
-## Credit / licence
+## Licence
 
-The 3D models and animations are free assets by **[Quaternius](https://quaternius.com)**
-(*Universal Base Characters*, *Modular Character Outfits*, *Universal Animation Library*).
-They are included here **only as a demo of this tool's output**, not as an asset pack: no re-licensing
-is claimed over them, and they are not offered for redistribution on their own. If you redistribute
-this repository, keep this notice, or delete the folder — the tool works fine without it (drag in any
-`.glb` instead).
+These files are **CC0 1.0 Universal** (public domain) by [Quaternius](https://quaternius.com) —
+see [NOTICE.md](NOTICE.md) for the exact designation and links. CC0 permits redistribution, including
+in this repository; attribution is not required but is given anyway.
 
-All code in this project is MIT (see `../LICENSE`); the assets are **not** covered by that licence.
+The project's own code is MIT (see `../LICENSE`). The assets are not covered by it, because they are
+not ours to license — they are already public domain.
+
+If a maintainer of the upstream pack ever asks for the binaries to be removed, they will be removed
+and the hosted demo will fall back to third-party CC-BY sample models. The tool itself needs none of
+them: drag in any `.glb` and it works.
 
 ## Want the full 27-character library?
 
@@ -32,4 +34,5 @@ Download the packs yourself, export `.glb`, then:
 python tools/setup_assets.py <your-export-dir>
 ```
 
-That writes a fresh `models/library.json` pointing at `models/characters/**`, and this folder is ignored.
+That writes a fresh `models/library.json` pointing at `models/characters/**` (those paths are
+gitignored, so your full library stays local).

@@ -134,19 +134,18 @@ library for free; a brand-new skeleton can be supported by baking a retarget set
 
 ## Demo assets
 
-`demo/` bundles a minimal set so the hosted demo is usable out of the box: the Universal Animation
-Library clips (43), the two retargeted clip JSONs, and three characters (female / male / UAL hero).
+`demo/` bundles a set so both the hosted demo and a fresh clone work out of the box: the Universal
+Animation Library clips (43), the two retargeted clip JSONs, and three characters (female / male / UAL
+hero) — **CC0 1.0 Universal** by [Quaternius](https://quaternius.com), see
+[`demo/NOTICE.md`](demo/NOTICE.md).
 
-The full 27-character library is **not** in this repo — those packs are third-party free assets by
-[Quaternius](https://quaternius.com), whose license lets them ship inside a product but not be
-re-published as an asset pack. Download and install the rest locally whenever you want:
+The full 27-character library is **not** in this repo; install the rest locally whenever you want:
 
 ```bash
 python tools/setup_assets.py <path-to-exported-glb-tree>
 ```
 
 Any of it can be missing: the page degrades gracefully and you can always just drag in your own `.glb`.
-See [`demo/README.md`](demo/README.md) for the asset notice.
 
 ## Project layout
 
