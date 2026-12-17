@@ -1,6 +1,6 @@
 {
   "name": "glb2sprite",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Convert GLB character models into 8-direction 2D sprite sheets in the browser.",
   "type": "module",
   "scripts": {

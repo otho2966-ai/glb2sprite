@@ -230,7 +230,10 @@ function sheetBorderClipped(sheet, cell, pad = 2) {
 }
 
 async function generate() {
-  if (state.busy || !state.cur) return false;
+  if (state.busy) return false;
+  if (!state.cur) { toast('模型还在加载，请稍候…'); return false; }
+  const R = ensureRenderer();
+  if (!R) return false;
   readCfg();
   const cur = state.cur, cfg = { ...state.cfg };
   const clips = Object.entries(curClips()).filter(([n]) => state.selected.has(n));
@@ -238,9 +241,9 @@ async function generate() {
   const { factor } = computeScale(cur.nativeHeight, cfg);
   setBusy(true); clearResults(); setProgress(0);
   const instance = buildInstance(cur.gltf.scene, { shading: cfg.shading, scale: factor });
-  state.renderer.setView(cfg.view);
-  state.renderer.prepare(instance);
-  state.renderer.resize(cfg.cell, cfg.ss);
+  R.setView(cfg.view);
+  R.prepare(instance);
+  R.resize(cfg.cell, cfg.ss);
   const totalCells = clips.reduce((a, [, c]) => a + planFrames(c, cfg.fps).length, 0) * DIRECTIONS.length;
   let done = 0, ok = true;
   try {
@@ -250,8 +253,8 @@ async function generate() {
       setStatus(`(${i + 1}/${clips.length}) ${name} · 渲染中…`);
       let r = null, fit = 1;
       for (let attempt = 0; attempt < 6; attempt++) {
-        state.renderer.setView(cfg.view, fit);
-        r = await state.renderer.renderSheet({
+        R.setView(cfg.view, fit);
+        r = await R.renderSheet({
           instance, clip, fps: cfg.fps, cell: cfg.cell, ss: cfg.ss,
           onProgress: (d, f, c) => {
             const p = Math.min(0.999, (done + c) / totalCells);
@@ -262,7 +265,7 @@ async function generate() {
         if (!sheetBorderClipped(r.sheet, cfg.cell)) break;
         fit *= 1.15;
       }
-      const vi = state.renderer.viewInfo(cfg.cell);
+      const vi = R.viewInfo(cfg.cell);
       const blob = await new Promise((res) => r.sheet.toBlob(res, 'image/png'));
       const file = `${cur.fileKey}__${safeName(name)}__${cfg.cell}px_8dir_${cfg.fps}fps.png`;
       const result = {
@@ -280,8 +283,8 @@ async function generate() {
   } catch (e) {
     ok = false; showError(String(e && e.stack ? e.stack : e));
   } finally {
-    state.renderer.setView(cfg.view, 1);
-    state.renderer.release();
+    R.setView(cfg.view, 1);
+    R.release();
     setBusy(false); updateResultButtons();
   }
   if (ok) {
@@ -371,7 +374,7 @@ function downloadBlob(blob, filename) {
 function makeManifest(cur, cfg) {
   const { factor, outH } = computeScale(cur.nativeHeight, cfg);
   const cell = cfg.cell;
-  const vi = state.renderer.viewInfo(cell);
+  const vi = ensureRenderer().viewInfo(cell);
   return {
     generator: 'glb2sprite',
     created: new Date().toISOString(),
@@ -521,9 +524,23 @@ window.__forge = {
   },
 };
 
+function ensureRenderer() {
+  if (state.renderer) return state.renderer;
+  try {
+    state.renderer = new SpriteRenderer();
+  } catch (e) {
+    state.renderer = null;
+    showError('WebGL 初始化失败：' + (e && e.message ? e.message : e) + '\n请关掉其他占用显卡的网页后刷新页面重试。');
+    return null;
+  }
+  return state.renderer;
+}
+
 async function boot() {
   bindEvents();
   populateDirs();
+  // create the GL context up-front so an early click on 生成 never hits a null renderer
+  ensureRenderer();
   const lib = await loadJSON('./models/library.json');
   state.sets = {};
   // Animation library paths come from library.json (bundled demo/ or a locally installed
@@ -541,7 +558,7 @@ async function boot() {
   catch { missing.push('retarget_women.json'); }
   try { state.sets.men = buildRetargetClips(await first([rt.men, 'models/animations/retarget_men.json'], loadJSON)); }
   catch { missing.push('retarget_men.json'); }
-  state.renderer = new SpriteRenderer();
+  ensureRenderer();
   // Keep only demo characters whose GLB is actually present on disk.
   const avail = await Promise.all(lib.characters.map((c) => fetch(c.url, { method: 'HEAD' }).then((r) => r.ok).catch(() => false)));
   state.lib = { ...lib, characters: lib.characters.filter((_, i) => avail[i]) };
